@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKP Generator 2027 — ASN E-Kinerja</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12',
+            },
+            navy: {
+              800: '#172033',
+              900: '#0f172a',
+              950: '#090e1a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .skp-paper {
+      font-family: "Times New Roman", Times, serif;
+      color: #111827;
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+    .skp-paper table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .skp-paper th, .skp-paper td {
+      border: 1px solid #1f2937;
+      padding: 6px 8px;
+      vertical-align: top;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .skp-paper th {
+      background-color: #f3f4f6;
+      font-weight: bold;
+      text-align: center;
+    }
+    .skp-paper .no-border td, .skp-paper .no-border th {
+      border: none;
+      padding: 2px 4px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+    /* Print styling */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium transition-all duration-300 bg-white dark:bg-navy-800 border-slate-200 dark:border-slate-700">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-green-500 text-lg"></i>
+    <span id="toast-msg">Berhasil</span>
+  </div>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="mobile-overlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+  <div class="flex min-h-screen w-full">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-white dark:bg-navy-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="overflow-y-auto p-4">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 mb-6 px-1">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/30 shrink-0">
+            <i class="fa-solid fa-file-signature text-lg"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm tracking-tight text-slate-900 dark:text-white truncate">SKP GENERATOR</h1>
+            <p class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">E-Kinerja 2027</p>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-1" id="sidebar-nav">
+          <button onclick="switchTab('data')" data-tab="data" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20">
+            <i class="fa-solid fa-id-card w-5 text-center"></i>
+            <span data-i18n="nav_data">Data Pegawai</span>
+          </button>
+          <button onclick="switchTab('status')" data-tab="status" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800">
+            <i class="fa-solid fa-user-clock w-5 text-center"></i>
+            <span data-i18n="nav_status">Status Pegawai & Periode</span>
+          </button>
+          <button onclick="switchTab('rhk')" data-tab="rhk" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800">
+            <i class="fa-solid fa-bullseye w-5 text-center"></i>
+            <span data-i18n="nav_rhk">RHK & Kinerja</span>
+          </button>
+          <button onclick="switchTab('lampiran')" data-tab="lampiran" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800">
+            <i class="fa-solid fa-paperclip w-5 text-center"></i>
+            <span data-i18n="nav_lampiran">Lampiran</span>
+          </button>
+          <button onclick="switchTab('renaksi')" data-tab="renaksi" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800">
+            <i class="fa-solid fa-list-check w-5 text-center"></i>
+            <span data-i18n="nav_renaksi">Rencana Aksi</span>
+          </button>
+          <button onclick="switchTab('logbook')" data-tab="logbook" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800">
+            <i class="fa-solid fa-book w-5 text-center"></i>
+            <span data-i18n="nav_logbook">Logbook</span>
+          </button>
+          <button onclick="switchTab('bukti')" data-tab="bukti" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800">
+            <i class="fa-solid fa-folder-open w-5 text-center"></i>
+            <span data-i18n="nav_bukti">Bukti Dukung</span>
+          </button>
+          <button onclick="switchTab('massal')" data-tab="massal" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800">
+            <i class="fa-solid fa-users w-5 text-center"></i>
+            <span data-i18n="nav_massal">SKP Massal</span>
+          </button>
+        </nav>
+
+        <!-- Quick Stats Card -->
+        <div class="mt-6 p-3.5 rounded-2xl bg-brand-50 dark:bg-navy-800 border border-brand-100 dark:border-slate-700">
+          <div class="flex items-center justify-between text-xs font-semibold text-brand-700 dark:text-brand-400 mb-2">
+            <span data-i18n="summary_title">Ringkasan SKP</span>
+            <span class="px-1.5 py-0.5 rounded bg-white dark:bg-navy-900 text-[10px]">2027</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-white dark:bg-navy-900 p-2 rounded-xl">
+              <div id="stat-rhk" class="text-lg font-bold text-slate-900 dark:text-white">4</div>
+              <div class="text-[10px] text-slate-500">RHK</div>
+            </div>
+            <div class="bg-white dark:bg-navy-900 p-2 rounded-xl">
+              <div id="stat-logbook" class="text-lg font-bold text-brand-600">0</div>
+              <div class="text-[10px] text-slate-500">Logbook</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer Controls -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="toggleLanguage()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i class="fa-solid fa-globe text-brand-500"></i>
+            <span id="lang-label">ID / EN</span>
+          </button>
+          <button onclick="toggleTheme()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i id="theme-icon" class="fa-solid fa-moon text-brand-500"></i>
+            <span id="theme-label">Dark</span>
+          </button>
+        </div>
+        <div class="text-center pt-1">
+          <p class="text-[10px] text-slate-400">PermenPANRB No. 6 Tahun 2022</p>
+          <p class="text-[10px] font-semibold text-slate-600 dark:text-slate-300">SKP Generator 2027</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Action Bar -->
+      <header class="no-print sticky top-0 z-20 bg-white/90 dark:bg-navy-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">Data Instansi & Pegawai</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block" data-i18n="header_subtitle">Draf SKP, rencana aksi, logbook, dan bukti dukung untuk ASN</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <i class="fa-solid fa-print"></i>
+            <span data-i18n="btn_pdf">Cetak / PDF</span>
+          </button>
+          <button onclick="exportWord()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+            <i class="fa-solid fa-file-word"></i>
+            <span data-i18n="btn_word">Unduh Word</span>
+          </button>
+          <button onclick="saveJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-brand-500 hover:bg-brand-600 text-white shadow-sm transition">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span data-i18n="btn_save">Simpan Data</span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer transition">
+            <i class="fa-solid fa-folder-open"></i>
+            <span data-i18n="btn_load">Buka Data</span>
+            <input type="file" accept=".json" class="hidden" onchange="loadJSON(event)" />
+          </label>
+        </div>
+      </header>
+
+      <!-- Workspace Grid: Editor (Left) + Live Preview (Right) -->
+      <main class="flex-1 p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Form Editor Panel -->
+        <section class="no-print xl:col-span-5 space-y-5 min-w-0">
+
+          <!-- TAB 1: DATA INSTANSI & PEGAWAI -->
+          <div id="tab-data" class="tab-panel space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-building-columns text-brand-500"></i>
+                  <span data-i18n="sec_instansi">Instansi & Periode</span>
+                </h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400">2027</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Instansi</label>
+                  <input id="f-instansi" type="text" oninput="syncData()" placeholder="Contoh: Kementerian Agama" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Unit Kerja</label>
+                  <input id="f-unit" type="text" oninput="syncData()" placeholder="Contoh: MTs Negeri 1 Kota Malang" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tahun</label>
+                  <input id="f-tahun" type="text" oninput="syncData()" value="2027" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Periode Penilaian</label>
+                  <input id="f-periode" type="text" oninput="syncData()" value="1 Januari s.d. 31 Desember 2027" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tempat Tanda Tangan</label>
+                  <input id="f-tempat" type="text" oninput="syncData()" placeholder="Contoh: Malang" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tanggal</label>
+                  <input id="f-tanggal" type="date" oninput="syncData()" value="2027-01-02" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Metode SKP</label>
+                  <select id="f-metode" onchange="syncData()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                    <option value="Kuantitatif">Kuantitatif</option>
+                    <option value="Kualitatif">Kualitatif</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pegawai yang dinilai -->
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <i class="fa-solid fa-user-tie text-brand-500"></i>
+                <span>Pegawai yang Dinilai</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nama Lengkap</label>
+                  <input id="f-peg-nama" type="text" oninput="syncData()" placeholder="Nama & Gelar" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">NIP</label>
+                  <input id="f-peg-nip" type="text" oninput="syncData()" placeholder="19800101..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Pangkat / Gol.</label>
+                  <input id="f-peg-gol" type="text" oninput="syncData()" placeholder="Contoh: Penata / IIIc" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Jabatan</label>
+                  <input id="f-peg-jab" type="text" oninput="syncData()" value="Guru Bahasa Inggris" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Pejabat penilai kinerja -->
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <i class="fa-solid fa-user-shield text-brand-500"></i>
+                <span>Pejabat Penilai Kinerja</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nama Lengkap</label>
+                  <input id="f-pej-nama" type="text" oninput="syncData()" placeholder="Nama & Gelar" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">NIP</label>
+                  <input id="f-pej-nip" type="text" oninput="syncData()" placeholder="19750101..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Pangkat / Gol.</label>
+                  <input id="f-pej-gol" type="text" oninput="syncData()" placeholder="Contoh: Pembina / IVa" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Jabatan</label>
+                  <input id="f-pej-jab" type="text" oninput="syncData()" placeholder="Contoh: Kepala Madrasah" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: STATUS PEGAWAI & PERIODE -->
+          <div id="tab-status" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-user-clock text-brand-500"></i>
+                  <span data-i18n="sec_status">Status Pegawai & Periode</span>
+                </h3>
+                <span id="status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400">PNS</span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Pilih Status Pegawai</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 cursor-pointer hover:border-brand-400 transition">
+                      <input type="radio" name="status-pegawai" value="PNS" checked onchange="syncData()" class="accent-brand-500" />
+                      <div>
+                        <div class="text-xs font-bold text-slate-900 dark:text-white">PNS</div>
+                        <div class="text-[10px] text-slate-500">Pegawai Negeri Sipil</div>
+                      </div>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 cursor-pointer hover:border-brand-400 transition">
+                      <input type="radio" name="status-pegawai" value="CPNS" onchange="syncData()" class="accent-brand-500" />
+                      <div>
+                        <div class="text-xs font-bold text-slate-900 dark:text-white">CPNS</div>
+                        <div class="text-[10px] text-slate-500">Calon Pegawai Negeri Sipil</div>
+                      </div>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 cursor-pointer hover:border-brand-400 transition">
+                      <input type="radio" name="status-pegawai" value="PPPK" onchange="syncData()" class="accent-brand-500" />
+                      <div>
+                        <div class="text-xs font-bold text-slate-900 dark:text-white">PPPK</div>
+                        <div class="text-[10px] text-slate-500">Pegawai Pemerintah dgn Perjanjian Kerja</div>
+                      </div>
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 cursor-pointer hover:border-brand-400 transition">
+                      <input type="radio" name="status-pegawai" value="PPPK Paruh Waktu" onchange="syncData()" class="accent-brand-500" />
+                      <div>
+                        <div class="text-xs font-bold text-slate-900 dark:text-white">PPPK Paruh Waktu</div>
+                        <div class="text-[10px] text-slate-500">Perjanjian Kerja Paruh Waktu</div>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tanggal Mulai Periode (TMT)</label>
+                    <input id="f-status-mulai" type="date" oninput="syncData()" value="2027-01-01" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tanggal Akhir Periode</label>
+                    <input id="f-status-akhir" type="date" oninput="syncData()" value="2027-12-31" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nomor SK / Perjanjian Kerja (Opsional)</label>
+                    <input id="f-status-sk" type="text" oninput="syncData()" placeholder="Contoh: B-123/Kw.13/KP.00.3/01/2027" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: RHK & PERILAKU KERJA -->
+          <div id="tab-rhk" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-bullseye text-brand-500"></i>
+                  <span>Daftar RHK (Hasil Kerja)</span>
+                </h3>
+                <button onclick="addRHK()" class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition">
+                  <i class="fa-solid fa-plus mr-1"></i> Tambah RHK
+                </button>
+              </div>
+              <div id="rhk-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: LAMPIRAN -->
+          <div id="tab-lampiran" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <i class="fa-solid fa-paperclip text-brand-500"></i>
+                <span>Lampiran Sasaran Kinerja Pegawai</span>
+              </h3>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Dukungan Sumber Daya</label>
+                  <textarea id="f-lamp-sumber" rows="3" oninput="syncData()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none">Sarana dan prasarana kerja serta anggaran sesuai ketersediaan</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Skema Pertanggungjawaban</label>
+                  <textarea id="f-lamp-skema" rows="3" oninput="syncData()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none">Laporan kemajuan disampaikan setiap triwulan</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Konsekuensi</label>
+                  <textarea id="f-lamp-konsekuensi" rows="3" oninput="syncData()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none">Hasil evaluasi kinerja digunakan sebagai dasar tindak lanjut sesuai ketentuan</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: RENCANA AKSI -->
+          <div id="tab-renaksi" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-list-check text-brand-500"></i>
+                  <span>Rencana Aksi Triwulanan</span>
+                </h3>
+                <button onclick="generateRenaksi()" class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate Otomatis
+                </button>
+              </div>
+              <div id="renaksi-list" class="space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- TAB 5: LOGBOOK -->
+          <div id="tab-logbook" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-book text-brand-500"></i>
+                  <span>Logbook Kinerja Bulanan</span>
+                </h3>
+                <button onclick="addLogbook()" class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition">
+                  <i class="fa-solid fa-plus mr-1"></i> Tambah
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="lb-tgl" type="date" value="2027-01-15" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-xs outline-none" />
+                <input id="lb-kegiatan" type="text" placeholder="Uraian kegiatan..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-xs outline-none" />
+              </div>
+              <div id="logbook-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- TAB 6: BUKTI DUKUNG -->
+          <div id="tab-bukti" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <i class="fa-solid fa-folder-open text-brand-500"></i>
+                <span>Tautan Bukti Dukung (Google Drive)</span>
+              </h3>
+              <div class="space-y-2">
+                <input id="bd-nama" type="text" placeholder="Nama bukti dukung (mis: Modul Ajar Semester 1)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-xs outline-none" />
+                <div class="flex gap-2">
+                  <input id="bd-url" type="url" placeholder="https://drive.google.com/..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-xs outline-none" />
+                  <button onclick="addBukti()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold">Tambah</button>
+                </div>
+              </div>
+              <div id="bukti-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- TAB 7: SKP MASSAL -->
+          <div id="tab-massal" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <i class="fa-solid fa-users text-brand-500"></i>
+                <span>Generator SKP Massal (Batch)</span>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Masukkan daftar pegawai (format: <code>Nama | NIP | Pangkat/Gol | Jabatan</code> per baris) untuk berpindah data dan mencetak SKP secara cepat.
+              </p>
+              <textarea id="massal-input" rows="5" placeholder="Ahmad Budi Leksono, S.Pd | 198501012010011001 | Penata / IIIc | Guru Bahasa Inggris&#10;Siti Aminah, S.Pd | 198802022015012002 | Penata Muda Tk.I / IIIb | Guru Matematika" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 text-xs font-mono outline-none"></textarea>
+              <button onclick="parseMassal()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition">
+                <i class="fa-solid fa-bolt mr-1"></i> Muat Daftar Pegawai Massal
+              </button>
+              <div id="massal-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Live Document Preview Panel (Right) -->
+        <section class="xl:col-span-7 min-w-0">
+          <div class="no-print flex items-center justify-between mb-3 px-1">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live Preview Dokumen Resmi SKP 2027
+            </span>
+            <span class="text-[11px] text-slate-400">A4 Portrait</span>
+          </div>
+
+          <div id="print-area" class="skp-paper rounded-2xl p-6 sm:p-10 overflow-x-auto">
+            <!-- Document Header -->
+            <div class="text-center mb-4">
+              <h2 class="text-sm font-bold uppercase tracking-wide">SASARAN KINERJA PEGAWAI</h2>
+              <h3 id="p-metode-title" class="text-sm font-bold uppercase tracking-wide">PENDEKATAN HASIL KERJA KUANTITATIF</h3>
+              <p class="text-[11px] mt-1">
+                <span id="p-instansi" class="font-semibold">Kementerian Agama</span> |
+                Status: <span id="p-status-pegawai" class="font-semibold">PNS</span> |
+                Periode penilaian: <span id="p-periode">1 Januari s.d. 31 Desember 2027</span>
+              </p>
+            </div>
+
+            <!-- Pegawai & Pejabat Penilai Table -->
+            <table class="mb-4">
+              <thead>
+                <tr>
+                  <th class="w-8">NO</th>
+                  <th colspan="2" class="w-1/2">PEGAWAI YANG DINILAI</th>
+                  <th class="w-8">NO</th>
+                  <th colspan="2">PEJABAT PENILAI KINERJA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-center">1</td>
+                  <td class="w-24">Nama</td>
+                  <td id="p-peg-nama">-</td>
+                  <td class="text-center">1</td>
+                  <td class="w-24">Nama</td>
+                  <td id="p-pej-nama">-</td>
+                </tr>
+                <tr>
+                  <td class="text-center">2</td>
+                  <td>NIP</td>
+                  <td id="p-peg-nip">-</td>
+                  <td class="text-center">2</td>
+                  <td>NIP</td>
+                  <td id="p-pej-nip">-</td>
+                </tr>
+                <tr>
+                  <td class="text-center">3</td>
+                  <td>Pangkat/Gol.</td>
+                  <td id="p-peg-gol">-</td>
+                  <td class="text-center">3</td>
+                  <td>Pangkat/Gol.</td>
+                  <td id="p-pej-gol">-</td>
+                </tr>
+                <tr>
+                  <td class="text-center">4</td>
+                  <td>Jabatan</td>
+                  <td id="p-peg-jab">Guru Bahasa Inggris</td>
+                  <td class="text-center">4</td>
+                  <td>Jabatan</td>
+                  <td id="p-pej-jab">-</td>
+                </tr>
+                <tr>
+                  <td class="text-center">5</td>
+                  <td>Unit Kerja</td>
+                  <td id="p-unit-1">-</td>
+                  <td class="text-center">5</td>
+                  <td>Unit Kerja</td>
+                  <td id="p-unit-2">-</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- A. HASIL KERJA -->
+            <p class="text-[11px] font-bold mb-1">A. HASIL KERJA</p>
+            <table class="mb-4">
+              <thead>
+                <tr>
+                  <th class="w-7">NO</th>
+                  <th>RHK PIMPINAN YANG DIINTERVENSI</th>
+                  <th>RENCANA HASIL KERJA INDIVIDU</th>
+                  <th class="w-16">ASPEK</th>
+                  <th>INDIKATOR KINERJA INDIVIDU</th>
+                  <th class="w-24">TARGET</th>
+                </tr>
+              </thead>
+              <tbody id="p-rhk-tbody"></tbody>
+            </table>
+
+            <!-- B. PERILAKU KERJA -->
+            <p class="text-[11px] font-bold mb-1">B. PERILAKU KERJA (BerAKHLAK)</p>
+            <table class="mb-4">
+              <thead>
+                <tr>
+                  <th class="w-7">NO</th>
+                  <th class="w-3/4">PERILAKU KERJA</th>
+                  <th>EKSPEKTASI KHUSUS PIMPINAN</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="text-center">1</td><td><strong>Berorientasi Pelayanan</strong><br/>Memahami dan memenuhi kebutuhan masyarakat; ramah, cekatan, solutif; melakukan perbaikan tiada henti.</td><td></td></tr>
+                <tr><td class="text-center">2</td><td><strong>Akuntabel</strong><br/>Jujur, bertanggung jawab, disiplin, berintegritas; menggunakan barang milik negara secara efisien; tidak menyalahgunakan wewenang.</td><td></td></tr>
+                <tr><td class="text-center">3</td><td><strong>Kompeten</strong><br/>Meningkatkan kompetensi diri; membantu orang lain belajar; melaksanakan tugas dengan kualitas terbaik.</td><td></td></tr>
+                <tr><td class="text-center">4</td><td><strong>Harmonis</strong><br/>Menghargai setiap orang; suka menolong; membangun lingkungan kerja yang kondusif.</td><td></td></tr>
+                <tr><td class="text-center">5</td><td><strong>Loyal</strong><br/>Setia pada Pancasila, UUD 1945, NKRI, dan pemerintahan yang sah; menjaga nama baik instansi; menjaga rahasia jabatan.</td><td></td></tr>
+                <tr><td class="text-center">6</td><td><strong>Adaptif</strong><br/>Cepat menyesuaikan diri; terus berinovasi; bertindak proaktif.</td><td></td></tr>
+                <tr><td class="text-center">7</td><td><strong>Kolaboratif</strong><br/>Memberi kesempatan berkontribusi; terbuka bekerja sama; memanfaatkan sumber daya untuk tujuan bersama.</td><td></td></tr>
+              </tbody>
+            </table>
+
+            <!-- LAMPIRAN -->
+            <p class="text-[11px] font-bold mb-1">LAMPIRAN SASARAN KINERJA PEGAWAI</p>
+            <table class="mb-6">
+              <tbody>
+                <tr>
+                  <td class="w-48 font-bold">Dukungan sumber daya</td>
+                  <td id="p-lamp-sumber">Sarana dan prasarana kerja serta anggaran sesuai ketersediaan</td>
+                </tr>
+                <tr>
+                  <td class="font-bold">Skema pertanggungjawaban</td>
+                  <td id="p-lamp-skema">Laporan kemajuan disampaikan setiap triwulan</td>
+                </tr>
+                <tr>
+                  <td class="font-bold">Konsekuensi</td>
+                  <td id="p-lamp-konsekuensi">Hasil evaluasi kinerja digunakan sebagai dasar tindak lanjut sesuai ketentuan</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Signature Block -->
+            <div class="grid grid-cols-2 gap-8 text-[11px] text-center mt-8">
+              <div>
+                <p>&nbsp;</p>
+                <p>Pegawai yang dinilai,</p>
+                <div class="h-16"></div>
+                <p id="p-sign-peg-nama" class="font-bold underline">-</p>
+                <p>NIP. <span id="p-sign-peg-nip">-</span></p>
+              </div>
+              <div>
+                <p><span id="p-tempat">Malang</span>, <span id="p-tanggal">2 Januari 2027</span></p>
+                <p>Pejabat Penilai Kinerja,</p>
+                <div class="h-16"></div>
+                <p id="p-sign-pej-nama" class="font-bold underline">-</p>
+                <p>NIP. <span id="p-sign-pej-nip">-</span></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Default State based on reference PDF
+    let state = {
+      lang: 'id',
+      rhk: [
+        {
+          kategori: 'Utama',
+          pimpinan: 'Meningkatnya mutu pembelajaran di madrasah/sekolah',
+          individu: 'Terlaksananya perencanaan pembelajaran Bahasa Inggris',
+          kuantitas: { ind: 'Jumlah modul ajar yang disusun', target: '6 dokumen' },
+          kualitas: { ind: 'Persentase modul ajar yang sesuai capaian pembelajaran', target: '90-100 persen' },
+          waktu: { ind: 'Waktu penyelesaian terlaksananya perencanaan pembelajaran', target: '6 bulan' }
+        },
+        {
+          kategori: 'Utama',
+          pimpinan: 'Meningkatnya mutu pembelajaran di madrasah/sekolah',
+          individu: 'Terlaksananya pembelajaran Bahasa Inggris',
+          kuantitas: { ind: 'Jumlah jam tatap muka per minggu', target: '24 JP' },
+          kualitas: { ind: 'Persentase keterlaksanaan pembelajaran sesuai jadwal', target: '90-100 persen' },
+          waktu: { ind: 'Waktu penyelesaian terlaksananya pembelajaran Bahasa Inggris', target: '12 bulan' }
+        },
+        {
+          kategori: 'Utama',
+          pimpinan: 'Meningkatnya capaian belajar peserta didik',
+          individu: 'Terlaksananya asesmen dan tindak lanjut hasil belajar',
+          kuantitas: { ind: 'Jumlah laporan hasil asesmen', target: '2 laporan' },
+          kualitas: { ind: 'Persentase peserta didik yang mendapat tindak lanjut', target: '85-100 persen' },
+          waktu: { ind: 'Waktu penyelesaian terlaksananya asesmen dan tindak lanjut', target: '12 bulan' }
+        },
+        {
+          kategori: 'Tambahan',
+          pimpinan: 'Meningkatnya kompetensi pendidik',
+          individu: 'Meningkatnya kompetensi melalui pengembangan diri',
+          kuantitas: { ind: 'Jumlah kegiatan pengembangan diri', target: '2 sertifikat' },
+          kualitas: { ind: 'Persentase hasil pelatihan yang diterapkan', target: '80-100 persen' },
+          waktu: { ind: 'Waktu penyelesaian meningkatnya kompetensi melalui pengembangan diri', target: '12 bulan' }
+        }
+      ],
+      renaksi: [],
+      logbook: [],
+      bukti: [],
+      massal: []
+    };
+
+    const i18n = {
+      id: {
+        nav_data: 'Data Pegawai',
+        nav_status: 'Status Pegawai & Periode',
+        nav_rhk: 'RHK & Kinerja',
+        nav_lampiran: 'Lampiran',
+        nav_renaksi: 'Rencana Aksi',
+        nav_logbook: 'Logbook',
+        nav_bukti: 'Bukti Dukung',
+        nav_massal: 'SKP Massal',
+        summary_title: 'Ringkasan SKP',
+        header_subtitle: 'Draf SKP, rencana aksi, logbook, dan bukti dukung untuk ASN',
+        btn_pdf: 'Cetak / PDF',
+        btn_word: 'Unduh Word',
+        btn_save: 'Simpan Data',
+        btn_load: 'Buka Data',
+        sec_instansi: 'Instansi & Periode',
+        sec_status: 'Status Pegawai & Periode'
+      },
+      en: {
+        nav_data: 'Employee Data',
+        nav_status: 'Employment Status & Period',
+        nav_rhk: 'KPI & Goals',
+        nav_lampiran: 'Attachment',
+        nav_renaksi: 'Action Plan',
+        nav_logbook: 'Logbook',
+        nav_bukti: 'Evidence',
+        nav_massal: 'Batch SKP',
+        summary_title: 'SKP Summary',
+        header_subtitle: 'SKP draft, action plan, logbook, and evidence for civil servants',
+        btn_pdf: 'Print / PDF',
+        btn_word: 'Export Word',
+        btn_save: 'Save Data',
+        btn_load: 'Load Data',
+        sec_instansi: 'Institution & Period',
+        sec_status: 'Employment Status & Period'
+      }
+    };
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-500 text-lg' : 'fa-solid fa-circle-check text-emerald-500 text-lg';
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('mobile-overlay');
+      sb.classList.toggle('-translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-brand-500';
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'id' ? 'en' : 'id';
+      const dict = i18n[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      showToast(state.lang === 'id' ? 'Bahasa diubah ke Bahasa Indonesia' : 'Language switched to English');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-navy-800';
+        }
+      });
+
+      const titles = {
+        data: 'Data Instansi & Pegawai',
+        status: 'Status Pegawai & Periode',
+        rhk: 'Rencana Hasil Kerja (RHK)',
+        lampiran: 'Lampiran SKP',
+        renaksi: 'Rencana Aksi',
+        logbook: 'Logbook Kinerja',
+        bukti: 'Bukti Dukung',
+        massal: 'Generator SKP Massal'
+      };
+      document.getElementById('page-title').textContent = titles[tab] || 'SKP Generator 2027';
+
+      if (window.innerWidth < 1024) {
+        const sb = document.getElementById('sidebar');
+        if (!sb.classList.contains('-translate-x-full')) toggleSidebar();
+      }
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '2 Januari 2027';
+      const d = new Date(dateStr + 'T00:00:00');
+      const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function syncData() {
+      const val = id => document.getElementById(id).value.trim() || '-';
+      const unit = val('f-unit');
+      const statusEl = document.querySelector('input[name="status-pegawai"]:checked');
+      const statusPegawai = statusEl ? statusEl.value : 'PNS';
+      const statusBadge = document.getElementById('status-badge');
+      if (statusBadge) statusBadge.textContent = statusPegawai;
+      const pStatus = document.getElementById('p-status-pegawai');
+      if (pStatus) pStatus.textContent = statusPegawai;
+
+      const tglMulai = document.getElementById('f-status-mulai')?.value;
+      const tglAkhir = document.getElementById('f-status-akhir')?.value;
+      if (tglMulai && tglAkhir && document.getElementById('p-periode')) {
+        document.getElementById('p-periode').textContent = `${formatDateID(tglMulai)} s.d. ${formatDateID(tglAkhir)}`;
+      } else {
+        document.getElementById('p-periode').textContent = val('f-periode');
+      }
+
+      document.getElementById('p-instansi').textContent = document.getElementById('f-instansi').value.trim() || 'Kementerian Agama';
+      document.getElementById('p-metode-title').textContent = 'PENDEKATAN HASIL KERJA ' + document.getElementById('f-metode').value.toUpperCase();
+
+      document.getElementById('p-peg-nama').textContent = val('f-peg-nama');
+      document.getElementById('p-peg-nip').textContent = val('f-peg-nip');
+      document.getElementById('p-peg-gol').textContent = val('f-peg-gol');
+      document.getElementById('p-peg-jab').textContent = val('f-peg-jab');
+      document.getElementById('p-unit-1').textContent = unit;
+      document.getElementById('p-unit-2').textContent = unit;
+
+      document.getElementById('p-pej-nama').textContent = val('f-pej-nama');
+      document.getElementById('p-pej-nip').textContent = val('f-pej-nip');
+      document.getElementById('p-pej-gol').textContent = val('f-pej-gol');
+      document.getElementById('p-pej-jab').textContent = val('f-pej-jab');
+
+      document.getElementById('p-lamp-sumber').textContent = val('f-lamp-sumber');
+      document.getElementById('p-lamp-skema').textContent = val('f-lamp-skema');
+      document.getElementById('p-lamp-konsekuensi').textContent = val('f-lamp-konsekuensi');
+
+      document.getElementById('p-sign-peg-nama').textContent = val('f-peg-nama');
+      document.getElementById('p-sign-peg-nip').textContent = val('f-peg-nip');
+      document.getElementById('p-sign-pej-nama').textContent = val('f-pej-nama');
+      document.getElementById('p-sign-pej-nip').textContent = val('f-pej-nip');
+      document.getElementById('p-tempat').textContent = document.getElementById('f-tempat').value.trim() || 'Malang';
+      document.getElementById('p-tanggal').textContent = formatDateID(document.getElementById('f-tanggal').value);
+
+      renderRHKPreview();
+    }
+
+    function renderRHKEditor() {
+      const container = document.getElementById('rhk-list');
+      container.innerHTML = '';
+      state.rhk.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 space-y-2';
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">RHK #${i + 1} (${item.kategori})</span>
+            <button onclick="removeRHK(${i})" class="text-red-500 hover:text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          <select onchange="state.rhk[${i}].kategori=this.value; syncData();" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-xs">
+            <option value="Utama" ${item.kategori === 'Utama' ? 'selected' : ''}>Utama</option>
+            <option value="Tambahan" ${item.kategori === 'Tambahan' ? 'selected' : ''}>Tambahan</option>
+          </select>
+          <input type="text" value="${item.pimpinan}" oninput="state.rhk[${i}].pimpinan=this.value; syncData();" placeholder="RHK Pimpinan" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-xs" />
+          <input type="text" value="${item.individu}" oninput="state.rhk[${i}].individu=this.value; syncData();" placeholder="Rencana Hasil Kerja Individu" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-xs" />
+          <div class="grid grid-cols-3 gap-1.5">
+            <input type="text" value="${item.kuantitas.target}" oninput="state.rhk[${i}].kuantitas.target=this.value; syncData();" placeholder="Target Kuantitas" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-[11px]" />
+            <input type="text" value="${item.kualitas.target}" oninput="state.rhk[${i}].kualitas.target=this.value; syncData();" placeholder="Target Kualitas" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-[11px]" />
+            <input type="text" value="${item.waktu.target}" oninput="state.rhk[${i}].waktu.target=this.value; syncData();" placeholder="Target Waktu" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-[11px]" />
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById('stat-rhk').textContent = state.rhk.length;
+    }
+
+    function renderRHKPreview() {
+      const tbody = document.getElementById('p-rhk-tbody');
+      tbody.innerHTML = '';
+      const groups = ['Utama', 'Tambahan'];
+      let counter = 1;
+      groups.forEach(kat => {
+        const items = state.rhk.filter(r => r.kategori === kat);
+        if (!items.length) return;
+        const head = document.createElement('tr');
+        head.innerHTML = `<td colspan="6" class="font-bold bg-slate-100">${kat.toUpperCase()}</td>`;
+        tbody.appendChild(head);
+
+        items.forEach(item => {
+          const rows = [
+            { aspek: 'Kuantitas', ind: item.kuantitas.ind, target: item.kuantitas.target },
+            { aspek: 'Kualitas', ind: item.kualitas.ind, target: item.kualitas.target },
+            { aspek: 'Waktu', ind: item.waktu.ind, target: item.waktu.target }
+          ];
+          rows.forEach((r, idx) => {
+            const tr = document.createElement('tr');
+            if (idx === 0) {
+              tr.innerHTML = `
+                <td rowspan="3" class="text-center">${counter++}</td>
+                <td rowspan="3">${item.pimpinan}</td>
+                <td rowspan="3">${item.individu}</td>
+                <td>${r.aspek}</td>
+                <td>${r.ind}</td>
+                <td class="text-center">${r.target}</td>
+              `;
+            } else {
+              tr.innerHTML = `
+                <td>${r.aspek}</td>
+                <td>${r.ind}</td>
+                <td class="text-center">${r.target}</td>
+              `;
+            }
+            tbody.appendChild(tr);
+          });
+        });
+      });
+    }
+
+    function addRHK() {
+      state.rhk.push({
+        kategori: 'Utama',
+        pimpinan: 'RHK Pimpinan baru',
+        individu: 'Rencana hasil kerja individu baru',
+        kuantitas: { ind: 'Jumlah dokumen/kegiatan', target: '1 dokumen' },
+        kualitas: { ind: 'Persentase kesesuaian', target: '90-100 persen' },
+        waktu: { ind: 'Waktu penyelesaian', target: '12 bulan' }
+      });
+      renderRHKEditor();
+      syncData();
+      showToast('RHK baru ditambahkan');
+    }
+
+    function removeRHK(idx) {
+      state.rhk.splice(idx, 1);
+      renderRHKEditor();
+      syncData();
+      showToast('RHK dihapus');
+    }
+
+    function generateRenaksi() {
+      state.renaksi = state.rhk.map((r, i) => ({
+        no: i + 1,
+        kegiatan: r.individu,
+        tw: 'Triwulan I - IV 2027',
+        target: r.kuantitas.target
+      }));
+      const list = document.getElementById('renaksi-list');
+      list.innerHTML = state.renaksi.map(a => `
+        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800">
+          <div class="font-bold text-slate-800 dark:text-white">${a.no}. ${a.kegiatan}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Jadwal: ${a.tw} • Target: <span class="font-semibold text-brand-600">${a.target}</span></div>
+        </div>
+      `).join('');
+      showToast('Rencana aksi berhasil dibuat otomatis dari RHK');
+    }
+
+    function addLogbook() {
+      const tgl = document.getElementById('lb-tgl').value;
+      const keg = document.getElementById('lb-kegiatan').value.trim();
+      if (!keg) return showToast('Isi uraian kegiatan terlebih dahulu', true);
+      state.logbook.unshift({ tgl, keg });
+      document.getElementById('lb-kegiatan').value = '';
+      document.getElementById('stat-logbook').textContent = state.logbook.length;
+      document.getElementById('logbook-list').innerHTML = state.logbook.map((l, i) => `
+        <div class="flex items-start justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700">
+          <div>
+            <span class="font-semibold text-brand-600">${l.tgl}</span>
+            <p class="text-slate-700 dark:text-slate-200">${l.keg}</p>
+          </div>
+          <button onclick="state.logbook.splice(${i},1); document.getElementById('stat-logbook').textContent=state.logbook.length; this.parentElement.remove();" class="text-red-500"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `).join('');
+      showToast('Logbook ditambahkan');
+    }
+
+    function addBukti() {
+      const nama = document.getElementById('bd-nama').value.trim();
+      const url = document.getElementById('bd-url').value.trim();
+      if (!nama || !url) return showToast('Lengkapi nama dan URL bukti dukung', true);
+      state.bukti.push({ nama, url });
+      document.getElementById('bd-nama').value = '';
+      document.getElementById('bd-url').value = '';
+      document.getElementById('bukti-list').innerHTML = state.bukti.map((b, i) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700">
+          <a href="${b.url}" target="_blank" class="text-brand-600 hover:underline font-medium truncate"><i class="fa-solid fa-link mr-1"></i>${b.nama}</a>
+          <button onclick="state.bukti.splice(${i},1); this.parentElement.remove();" class="text-red-500 ml-2"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join('');
+      showToast('Bukti dukung ditambahkan');
+    }
+
+    function parseMassal() {
+      const raw = document.getElementById('massal-input').value.trim();
+      if (!raw) return showToast('Masukkan minimal satu baris data pegawai', true);
+      state.massal = raw.split('\n').map(line => {
+        const parts = line.split('|').map(s => s.trim());
+        return { nama: parts[0] || '-', nip: parts[1] || '-', gol: parts[2] || '-', jab: parts[3] || '-' };
+      });
+      document.getElementById('massal-list').innerHTML = state.massal.map((p, i) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-slate-700">
+          <div class="min-w-0">
+            <div class="font-bold truncate">${p.nama}</div>
+            <div class="text-[11px] text-slate-500">${p.nip} • ${p.gol}</div>
+          </div>
+          <button onclick="applyMassal(${i})" class="px-2.5 py-1 rounded-lg bg-brand-500 text-white text-[11px] font-semibold">Pilih</button>
+        </div>
+      `).join('');
+      showToast(`${state.massal.length} pegawai berhasil dimuat`);
+    }
+
+    function applyMassal(idx) {
+      const p = state.massal[idx];
+      document.getElementById('f-peg-nama').value = p.nama;
+      document.getElementById('f-peg-nip').value = p.nip;
+      document.getElementById('f-peg-gol').value = p.gol;
+      document.getElementById('f-peg-jab').value = p.jab;
+      syncData();
+      showToast(`Data ${p.nama} diterapkan ke preview SKP`);
+    }
+
+    function saveJSON() {
+      const statusEl = document.querySelector('input[name="status-pegawai"]:checked');
+      const payload = {
+        fields: {
+          instansi: document.getElementById('f-instansi').value,
+          unit: document.getElementById('f-unit').value,
+          tahun: document.getElementById('f-tahun').value,
+          periode: document.getElementById('f-periode').value,
+          tempat: document.getElementById('f-tempat').value,
+          tanggal: document.getElementById('f-tanggal').value,
+          metode: document.getElementById('f-metode').value,
+          statusPegawai: statusEl ? statusEl.value : 'PNS',
+          statusMulai: document.getElementById('f-status-mulai').value,
+          statusAkhir: document.getElementById('f-status-akhir').value,
+          statusSk: document.getElementById('f-status-sk').value,
+          pegNama: document.getElementById('f-peg-nama').value,
+          pegNip: document.getElementById('f-peg-nip').value,
+          pegGol: document.getElementById('f-peg-gol').value,
+          pegJab: document.getElementById('f-peg-jab').value,
+          pejNama: document.getElementById('f-pej-nama').value,
+          pejNip: document.getElementById('f-pej-nip').value,
+          pejGol: document.getElementById('f-pej-gol').value,
+          pejJab: document.getElementById('f-pej-jab').value,
+        },
+        state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'SKP_2027_Data.json';
+      a.click();
+      showToast('Data SKP berhasil disimpan (.json)');
+    }
+
+    function loadJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.fields) {
+            const f = data.fields;
+            document.getElementById('f-instansi').value = f.instansi || '';
+            document.getElementById('f-unit').value = f.unit || '';
+            document.getElementById('f-tahun').value = f.tahun || '2027';
+            document.getElementById('f-periode').value = f.periode || '';
+            document.getElementById('f-tempat').value = f.tempat || '';
+            document.getElementById('f-tanggal').value = f.tanggal || '';
+            document.getElementById('f-metode').value = f.metode || 'Kuantitatif';
+            if (f.statusPegawai) {
+              const radio = document.querySelector(`input[name="status-pegawai"][value="${f.statusPegawai}"]`);
+              if (radio) radio.checked = true;
+            }
+            if (f.statusMulai) document.getElementById('f-status-mulai').value = f.statusMulai;
+            if (f.statusAkhir) document.getElementById('f-status-akhir').value = f.statusAkhir;
+            if (f.statusSk) document.getElementById('f-status-sk').value = f.statusSk;
+            document.getElementById('f-peg-nama').value = f.pegNama || '';
+            document.getElementById('f-peg-nip').value = f.pegNip || '';
+            document.getElementById('f-peg-gol').value = f.pegGol || '';
+            document.getElementById('f-peg-jab').value = f.pegJab || '';
+            document.getElementById('f-pej-nama').value = f.pejNama || '';
+            document.getElementById('f-pej-nip').value = f.pejNip || '';
+            document.getElementById('f-pej-gol').value = f.pejGol || '';
+            document.getElementById('f-pej-jab').value = f.pejJab || '';
+          }
+          if (data.state) state = data.state;
+          renderRHKEditor();
+          syncData();
+          showToast('Data SKP berhasil dimuat');
+        } catch (err) {
+          showToast('File JSON tidak valid', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportWord() {
+      const content = document.getElementById('print-area').innerHTML;
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>SKP 2027</title>
+        <style>
+          body { font-family: "Times New Roman", serif; font-size: 11pt; }
+          table { border-collapse: collapse; width: 100%; margin-bottom: 12pt; }
+          th, td { border: 1px solid #000; padding: 4pt; vertical-align: top; }
+          th { background-color: #f0f0f0; }
+        </style>
+        </head><body>${content}</body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'SKP_2027.doc';
+      a.click();
+      showToast('Dokumen Word (.doc) berhasil diunduh');
+    }
+
+    // Initialize
+    window.onload = function () {
+      renderRHKEditor();
+      syncData();
+    };
+  </script>
+</body>
+</html>
